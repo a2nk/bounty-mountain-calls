@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a1d">
+  <title>When the Mountain Calls</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e8e4d7;
+      --muted: #9da69f;
+      --line: #39494a;
+      --panel: #182426;
+      --panel2: #202e30;
+      --gold: #e6bd70;
+      --mint: #9cceaa;
+      --red: #e57a6d;
+      --blue: #88c7da;
+      --violet: #c5a9df;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: #10191b; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 42% -20%, #263a38 0%, transparent 58%),
+        repeating-linear-gradient(0deg, #121c1e 0 2px, #111a1c 2px 4px);
+      font: 15px/1.45 "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+    button { font: inherit; }
+    .shell { max-width: 1510px; margin: auto; padding: 12px 18px 8px; }
+    .masthead {
+      display: flex; justify-content: space-between; align-items: end; gap: 20px;
+      border-bottom: 1px solid var(--line); padding: 0 2px 13px; margin-bottom: 14px;
+    }
+    h1 { margin: 0; color: var(--gold); font-size: clamp(22px, 2.7vw, 34px); line-height: 1.15; letter-spacing: .045em; }
+    .subtitle { color: var(--muted); font-size: 12px; margin-top: 5px; letter-spacing: .1em; }
+    .seedstamp { color: var(--mint); white-space: nowrap; font-size: 13px; }
+    .layout { display: grid; grid-template-columns: minmax(610px, 1.25fr) minmax(385px, .75fr); gap: 12px; align-items: start; }
+    .leftcol, .rightcol { display: grid; gap: 12px; min-width: 0; }
+    .panel {
+      border: 1px solid var(--line); background: linear-gradient(145deg, #1a2829, #162123 72%);
+      box-shadow: 0 5px 18px #0003; padding: 12px 14px;
+    }
+    .panel h2 {
+      font-size: 12px; letter-spacing: .16em; margin: 0 0 9px; color: var(--gold);
+      font-weight: 700; text-transform: uppercase;
+    }
+    .map-panel { padding: 8px 10px 10px; position: relative; }
+    .map-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; color: var(--muted); font-size: 12px; }
+    .map-heading strong { color: var(--mint); font-weight: 600; }
+    #map {
+      display: grid; grid-template-columns: repeat(39, 18px); justify-content: center;
+      width: max-content; max-width: 100%; margin: 0 auto; overflow: hidden;
+      font-size: 22px; line-height: 1.12; letter-spacing: 0;
+      text-shadow: 0 0 9px currentColor;
+    }
+    .cell { width: 18px; height: 1.12em; text-align: center; }
+    .wall { color: #9aa8a3; }
+    .floor { color: #b6c1b6; }
+    .hero { color: #fff2a1; font-weight: 900; }
+    .enemy { color: #f27b6c; font-weight: 900; }
+    .boss { color: #ff9a76; font-weight: 900; }
+    .gear { color: #83d6bc; font-weight: 900; }
+    .objective { color: #e5bf74; font-weight: 900; }
+    .ice { color: #9bd9e8; }
+    .water { color: #64bad1; }
+    .scree { color: #e7b77f; }
+    .cliff { color: #d88976; }
+    .cave { color: #b6a4d5; }
+    .high { color: #b4df91; }
+    .pine { color: #7fcb91; }
+    .snow { color: #d8e6e5; }
+    .fog { color: #546465; text-shadow: none; }
+    .shortcut { color: #e6c77e; font-weight: bold; }
+    .map-key { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; border-top: 1px solid #334446; margin-top: 6px; padding-top: 6px; color: var(--muted); font-size: 11px; }
+    .map-key b { color: var(--ink); }
+    .regionline { font-size: 18px; color: var(--ink); margin: 0 0 9px; }
+    .regionline em { color: var(--mint); font-style: normal; }
+    .questline { color: var(--ink); margin-bottom: 8px; }
+    .clue { background: #27322e; border-left: 3px solid var(--gold); padding: 8px 10px; color: #f0d99c; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; }
+    .stat { display: flex; justify-content: space-between; color: var(--muted); border-bottom: 1px dotted #354547; padding: 2px 0; }
+    .stat b { color: var(--ink); font-weight: 600; }
+    .meter { color: var(--mint); letter-spacing: .04em; }
+    .gear-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; }
+    .gear-row { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); }
+    .gear-row strong { color: var(--mint); font-weight: 600; }
+    .gear-row .weight { color: var(--gold); white-space: nowrap; }
+    .empty { color: var(--muted); font-style: italic; }
+    .weatherline { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .weathername { color: var(--blue); font-size: 16px; }
+    .weatherhint { color: var(--muted); font-size: 12px; text-align: right; }
+    .intent { display: grid; grid-template-columns: 23px 1fr; gap: 5px; margin: 4px 0; }
+    .intent-icon { color: var(--red); font-weight: bold; text-align: center; }
+    .intent small { color: var(--muted); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; color: var(--muted); font-size: 12px; }
+    .actions kbd, .controls kbd { color: var(--gold); font: inherit; font-weight: bold; }
+    #log { min-height: 93px; display: flex; flex-direction: column-reverse; gap: 3px; color: #c8d0c7; font-size: 12px; }
+    .log-entry:first-child { color: #f2ddb0; }
+    .banner {
+      border: 1px solid #b66c58; background: #3a2521; color: #ffb79b; text-align: center;
+      padding: 8px; margin-bottom: 10px; letter-spacing: .13em; font-weight: bold;
+    }
+    .banner[hidden] { display: none; }
+    .controls { color: var(--muted); font-size: 11px; padding: 0 3px; }
+    .footer { margin-top: 13px; padding-top: 9px; border-top: 1px solid var(--line); color: #a9b0a7; text-align: center; font-size: 11px; letter-spacing: .08em; }
+    .overlay {
+      position: absolute; inset: 44px 7% 48px; display: flex; align-items: center; justify-content: center;
+      background: #10191bea; border: 1px solid #63736a; box-shadow: 0 14px 40px #000a; padding: 18px;
+    }
+    .overlay[hidden] { display: none; }
+    .title-card { max-width: 670px; text-align: center; }
+    .title-card h2 { color: var(--gold); font-size: clamp(20px, 2.4vw, 30px); letter-spacing: .07em; margin: 0 0 9px; }
+    .title-card .intro { color: var(--ink); margin: 8px 0; }
+    .title-card .questline { margin: 10px 0 6px; }
+    .choice-list { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 11px 0; }
+    .choice {
+      border: 1px solid #60726b; padding: 5px 8px; color: var(--muted); background: #1d2b2c;
+    }
+    .choice.selected { border-color: var(--gold); color: var(--gold); background: #353326; }
+    .prompt { color: var(--mint); margin-top: 11px; }
+    .outcome { color: var(--gold); font-size: 23px; margin: 0 0 8px; }
+    .report { display: grid; grid-template-columns: max-content max-content; gap: 4px 16px; justify-content: center; color: var(--muted); text-align: left; }
+    .report b { color: var(--ink); font-weight: 600; }
+    @media (min-width: 1051px) and (max-height: 900px) {
+      .shell { padding: 8px 14px 6px; }
+      .masthead { padding-bottom: 8px; margin-bottom: 8px; }
+      .layout { gap: 9px; }
+      .leftcol, .rightcol { gap: 7px; }
+      .panel { padding: 8px 10px; }
+      .panel h2 { margin-bottom: 5px; }
+      .rightcol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .rightcol .panel:nth-child(1), .rightcol .panel:nth-child(2), .rightcol .panel:nth-child(5), .rightcol .panel:nth-child(6) { grid-column: span 2; }
+      #log { min-height: 52px; }
+      .map-key { margin-top: 4px; padding-top: 4px; }
+      .footer { margin-top: 7px; padding-top: 5px; }
+    }
+    @media (max-width: 1050px) {
+      .shell { padding: 12px; }
+      .layout { grid-template-columns: 1fr; }
+      .leftcol { order: 0; }
+      .rightcol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rightcol .panel:nth-child(1), .rightcol .panel:nth-child(5) { grid-column: span 2; }
+      #map { grid-template-columns: repeat(39, 16px); font-size: 20px; }
+      .cell { width: 16px; }
+    }
+    @media (max-width: 600px) {
+      .masthead { align-items: start; flex-direction: column; gap: 5px; }
+      .rightcol { grid-template-columns: 1fr; }
+      .rightcol .panel:nth-child(1), .rightcol .panel:nth-child(5) { grid-column: auto; }
+      .panel { padding: 10px; }
+      #map { grid-template-columns: repeat(39, 12px); font-size: 15px; }
+      .cell { width: 12px; }
+      .map-key { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <h1>WHEN THE MOUNTAIN CALLS</h1>
+        <div class="subtitle">A NINE-REGION ASCII ROGUELIKE · THE HIGH PASS REMEMBERS</div>
+      </div>
+      <div class="seedstamp" id="seed">SEED —</div>
+    </header>
+    <div id="changed" class="banner" hidden>THE PASS HAS CHANGED · AVALANCHE / FLOOD / ROCKFALL</div>
+    <div class="layout">
+      <section class="leftcol">
+        <div class="panel map-panel">
+          <div class="map-heading"><strong id="region">Region 1/9 · The Last Hearth</strong><span id="elevation">ALT —</span></div>
+          <div id="map" aria-label="Mountain pass map"></div>
+          <div class="map-key">
+            <span><b>@</b> you</span><span><b>w/g/W/b</b> foe</span><span><b>r/c/l/o/b/h</b> gear</span><span><b>*</b> relic</span>
+            <span><b>Y</b> pine</span><span><b>,/"</b> snow</span><span><b>~</b> ice</span><span><b>=</b> river</span>
+            <span><b>%/: </b> scree</span><span><b>^</b> high ground</span>
+          </div>
+          <div id="overlay" class="overlay" hidden></div>
+        </div>
+        <div class="controls">MOVE <kbd>arrows · WASD · HJKL</kbd> · SHOVE <kbd>Q</kbd> · BRACE <kbd>F</kbd> · STONE <kbd>T</kbd> · INTERACT <kbd>E</kbd> · HEAL <kbd>U</kbd> · DROP <kbd>X</kbd> · REST <kbd>.</kbd> · NEW RUN <kbd>R</kbd></div>
+      </section>
+      <aside class="rightcol">
+        <section class="panel">
+          <h2>One true trail</h2>
+          <div class="questline" id="quest"></div>
+          <div class="clue" id="clue"></div>
+        </section>
+        <section class="panel">
+          <h2>Condition · <span id="turn">Turn 0</span></h2>
+          <div class="stats">
+            <div class="stat"><span>HEARTS</span><b id="hp"></b></div>
+            <div class="stat"><span>STAMINA</span><b id="stamina"></b></div>
+            <div class="stat"><span>PACK</span><b id="pack-weight"></b></div>
+            <div class="stat"><span>STONE</span><b id="stones"></b></div>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Pack · <span id="pack-limit"></span></h2>
+          <div class="gear-list" id="pack"></div>
+        </section>
+        <section class="panel">
+          <h2>Weather front</h2>
+          <div class="weatherline"><span id="weather" class="weathername"></span><span id="weather-hint" class="weatherhint"></span></div>
+        </section>
+        <section class="panel">
+          <h2>Enemy intent · next action</h2>
+          <div id="intents"></div>
+          <h2 style="margin-top:11px">Tactical choices</h2>
+          <div class="actions">
+            <span><kbd>Q</kbd> shove · push / stagger</span><span><kbd>F</kbd> brace · blunt a hit</span>
+            <span><kbd>T</kbd> stone · distract</span><span><kbd>↑</kbd> high ground · +damage</span>
+            <span><kbd>~</kbd> ice · uncontrolled slide</span><span><kbd>%</kbd> scree · loud descent</span>
+            <span><kbd>=</kbd> river · stamina toll</span><span><kbd>R</kbd> new seeded run</span>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Trail log</h2>
+          <div id="log" aria-live="polite"></div>
+        </section>
+      </aside>
+    </div>
+    <footer class="footer">by Aanx Code · Original ASCII art, no external assets</footer>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
